@@ -4,13 +4,13 @@ import { headers } from "next/headers";
 import { getSupabase } from "@/lib/supabase";
 
 // Límite de intentos del login del panel (/admin/login).
-// - 5 intentos fallidos por conexión (IP) cada 15 minutos.
+// - 3 intentos fallidos por conexión (IP) cada 15 minutos.
 // - 30 intentos fallidos en total cada 15 minutos (por si prueban desde muchas IP).
 // Se guarda en Supabase porque en Vercel cada petición puede correr en un
 // servidor distinto y la memoria no se comparte.
 
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_PER_IP = 5;
+const MAX_PER_IP = 3;
 const MAX_TOTAL = 30;
 const TABLE = "login_attempts";
 
