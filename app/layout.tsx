@@ -65,6 +65,8 @@ export const metadata: Metadata = {
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    // Verificación del dominio en Meta (portafolio RÖA). Es público, no es un secreto.
+    other: { "facebook-domain-verification": "osd4bgdq51rl9ckalcw41gtvwiv3r8" },
   },
   category: "shopping",
 };
