@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { SESSION_COOKIE, createSessionToken, verifyPassword } from "@/lib/auth";
+import { clearFailedLogins, isLoginBlocked, recordFailedLogin } from "@/lib/loginLimit";
 import { requireAdmin, slugify, uploadImage } from "@/lib/admin";
 import { getSupabase } from "@/lib/supabase";
 import { categories } from "@/lib/catalog";
@@ -38,9 +39,14 @@ function db(path: string) {
 // ---------- Sesión ----------
 
 export async function login(formData: FormData) {
+  if (await isLoginBlocked()) {
+    back("/admin/login", "error", "Demasiados intentos. Espera 15 minutos y vuelve a probar.");
+  }
   if (!verifyPassword(String(formData.get("password") ?? ""))) {
+    await recordFailedLogin();
     back("/admin/login", "error", "Contraseña incorrecta.");
   }
+  await clearFailedLogins();
   const jar = await cookies();
   jar.set(SESSION_COOKIE, createSessionToken(8), {
     httpOnly: true,
