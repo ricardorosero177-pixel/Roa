@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PurchaseTracker } from "@/components/PurchaseTracker";
 
 export const metadata: Metadata = {
   title: "¡Gracias!",
@@ -10,9 +11,10 @@ export const metadata: Metadata = {
 export default async function GraciasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; payment_id?: string; external_reference?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, payment_id, external_reference } = await searchParams;
+  const transactionId = String(payment_id || external_reference || `roa-${Date.now()}`).slice(0, 64);
 
   let title = "¡Gracias!";
   let message =
@@ -30,6 +32,7 @@ export default async function GraciasPage({
 
   return (
     <div className="container-roa flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+      {status === "approved" && <PurchaseTracker transactionId={transactionId} />}
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-dorado text-3xl text-white">
         ✓
       </div>

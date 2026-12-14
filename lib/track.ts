@@ -13,7 +13,75 @@ declare global {
 
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
+  // Limpia el ecommerce anterior para que GA4 no mezcle productos de eventos previos.
+  if ("ecommerce" in params) window.dataLayer?.push({ ecommerce: null });
   window.dataLayer?.push({ event: name, ...params });
+}
+
+type CartLine = { id: number; name: string; price: number; qty: number };
+
+const CHECKOUT_KEY = "roa_checkout";
+
+function gaItems(lines: CartLine[]) {
+  return lines.map((l) => ({
+    item_id: String(l.id),
+    item_name: l.name,
+    price: l.price,
+    quantity: l.qty,
+  }));
+}
+
+/** Al presionar «Pagar»: inicio de pago. Guarda el carro para medir la compra al volver. */
+export function trackBeginCheckout(lines: CartLine[], value: number) {
+  trackEvent("begin_checkout", {
+    ecommerce: { currency: "CLP", value, items: gaItems(lines) },
+  });
+  window.fbq?.("track", "InitiateCheckout", {
+    content_ids: lines.map((l) => String(l.id)),
+    content_type: "product",
+    num_items: lines.reduce((n, l) => n + l.qty, 0),
+    value,
+    currency: "CLP",
+  });
+  try {
+    sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ lines, value }));
+  } catch {}
+}
+
+/**
+ * En /gracias con pago aprobado: compra. Usa el carro guardado en trackBeginCheckout
+ * y lo borra, así recargar la página no cuenta la venta dos veces.
+ */
+export function trackPurchaseFromCheckout(transactionId: string): boolean {
+  let saved: { lines: CartLine[]; value: number } | null = null;
+  try {
+    const raw = sessionStorage.getItem(CHECKOUT_KEY);
+    if (raw) saved = JSON.parse(raw);
+    sessionStorage.removeItem(CHECKOUT_KEY);
+  } catch {}
+  if (!saved || !Array.isArray(saved.lines) || !saved.lines.length) return false;
+
+  trackEvent("purchase", {
+    ecommerce: {
+      transaction_id: transactionId,
+      currency: "CLP",
+      value: saved.value,
+      items: gaItems(saved.lines),
+    },
+  });
+  window.fbq?.(
+    "track",
+    "Purchase",
+    {
+      content_ids: saved.lines.map((l) => String(l.id)),
+      content_type: "product",
+      num_items: saved.lines.reduce((n, l) => n + l.qty, 0),
+      value: saved.value,
+      currency: "CLP",
+    },
+    { eventID: transactionId },
+  );
+  return true;
 }
 
 export function trackViewContent(product: {

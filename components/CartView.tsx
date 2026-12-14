@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useCart } from "./cart/CartContext";
 import { formatCLP } from "@/lib/format";
 import { whatsappLink } from "@/lib/site";
+import { trackBeginCheckout } from "@/lib/track";
 
 type Form = {
   name: string;
@@ -47,6 +48,10 @@ export function CartView() {
     setServerError("");
     if (!validate()) return;
     setPaying(true);
+    trackBeginCheckout(
+      items.map((i) => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+      total,
+    );
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
