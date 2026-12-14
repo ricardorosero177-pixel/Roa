@@ -59,7 +59,8 @@ export default async function ResumenPage() {
 
   const marketing = [
     ["Google Tag Manager", site.analytics.gtmId],
-    ["Google Analytics 4", site.analytics.ga4Id],
+    // GA4 se carga dentro de Tag Manager (así no cuenta doble), por eso basta con el GTM.
+    ["Google Analytics 4", site.analytics.ga4Id || (site.analytics.gtmId ? "gtm" : "")],
     ["Google Ads", site.analytics.googleAdsId],
     ["Meta Pixel", site.analytics.metaPixelId],
   ] as const;
@@ -215,7 +216,11 @@ export default async function ResumenPage() {
             <div key={label} className="rounded-xl border border-linea bg-white p-4">
               <p className="text-sm">{label}</p>
               <p className={`mt-1 text-xs ${value ? "text-green-700" : "text-tinta-50"}`}>
-                {value ? "● Configurado" : "○ Sin configurar"}
+                {value === "gtm"
+                  ? "● Configurado (dentro de Tag Manager)"
+                  : value
+                    ? "● Configurado"
+                    : "○ Sin configurar"}
               </p>
             </div>
           ))}
