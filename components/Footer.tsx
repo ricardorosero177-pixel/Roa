@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { site, whatsappLink } from "@/lib/site";
 import { Logo } from "./Logo";
+import { NewsletterForm } from "./NewsletterForm";
 
 export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="mt-24 border-t border-linea bg-arena-100 text-tinta">
-      <div className="container-roa grid gap-10 py-16 md:grid-cols-4">
+      <NewsletterForm />
+      <div className="container-roa grid gap-10 border-t border-linea py-16 md:grid-cols-4">
         <div>
           <Logo withTagline tone="dark" className="text-[2rem]" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-tinta-70">

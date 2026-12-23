@@ -31,6 +31,43 @@ export function CartView() {
     comuna: "",
   });
   const [errors, setErrors] = useState<Errors>({});
+  const [codeInput, setCodeInput] = useState("");
+  const [discount, setDiscount] = useState<{ code: string; percent: number } | null>(null);
+  const [codeMsg, setCodeMsg] = useState("");
+  const [checkingCode, setCheckingCode] = useState(false);
+
+  // Mismo cálculo que el servidor: descuento por producto, redondeado al peso.
+  const unitPrice = (price: number) =>
+    discount ? Math.round((price * (100 - discount.percent)) / 100) : price;
+  const finalTotal = items.reduce((n, i) => n + unitPrice(i.price) * i.qty, 0);
+  const savings = total - finalTotal;
+
+  async function applyCode() {
+    setCodeMsg("");
+    if (!codeInput.trim()) {
+      setCodeMsg("Escribe tu código.");
+      return;
+    }
+    setCheckingCode(true);
+    try {
+      const res = await fetch("/api/descuento", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: codeInput }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setDiscount(null);
+        setCodeMsg(data.error || "Código no válido.");
+      } else {
+        setDiscount({ code: codeInput.trim().toUpperCase(), percent: data.percent });
+      }
+    } catch {
+      setCodeMsg("No pudimos revisar el código. Intenta de nuevo.");
+    } finally {
+      setCheckingCode(false);
+    }
+  }
 
   function validate(): boolean {
     const e: Errors = {};
@@ -49,8 +86,8 @@ export function CartView() {
     if (!validate()) return;
     setPaying(true);
     trackBeginCheckout(
-      items.map((i) => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
-      total,
+      items.map((i) => ({ id: i.id, name: i.name, price: unitPrice(i.price), qty: i.qty })),
+      finalTotal,
     );
     try {
       const res = await fetch("/api/checkout", {
@@ -59,6 +96,7 @@ export function CartView() {
         body: JSON.stringify({
           items: items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
           customer: form,
+          discountCode: discount?.code,
         }),
       });
       const data = await res.json();
@@ -161,9 +199,60 @@ export function CartView() {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between border-y border-linea py-3">
+        <div className="mt-5">
+          <label className="text-sm" htmlFor="discount">Código de descuento</label>
+          {discount ? (
+            <div className="mt-1 flex items-center justify-between rounded-lg border border-dorado bg-arena-100 px-3 py-2 text-sm">
+              <span>
+                <strong>{discount.code}</strong> · {discount.percent}% aplicado
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiscount(null);
+                  setCodeInput("");
+                }}
+                className="text-xs underline text-tinta-70"
+              >
+                Quitar
+              </button>
+            </div>
+          ) : (
+            <div className="mt-1 flex gap-2">
+              <input
+                id="discount"
+                className="w-full rounded-lg border border-linea bg-white px-3 py-2 uppercase outline-none focus:border-dorado"
+                placeholder="ROA10-XXXXX"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={applyCode}
+                disabled={checkingCode}
+                className="btn-ghost whitespace-nowrap px-4 disabled:opacity-60"
+              >
+                {checkingCode ? "..." : "Aplicar"}
+              </button>
+            </div>
+          )}
+          {codeMsg && <p className="mt-1 text-xs text-red-600">{codeMsg}</p>}
+          {discount && (
+            <p className="mt-1 text-xs text-tinta-70">
+              Recuerda: usa el mismo correo con que te suscribiste.
+            </p>
+          )}
+        </div>
+
+        {discount && (
+          <div className="mt-4 flex items-center justify-between text-sm text-tinta-70">
+            <span>Descuento {discount.percent}%</span>
+            <span>−{formatCLP(savings)}</span>
+          </div>
+        )}
+        <div className="mt-3 flex items-center justify-between border-y border-linea py-3">
           <span className="text-tinta-70">Total</span>
-          <span className="font-display text-xl">{formatCLP(total)}</span>
+          <span className="font-display text-xl">{formatCLP(finalTotal)}</span>
         </div>
         <p className="mt-3 text-sm text-tinta-70">
           Pago seguro con MercadoPago (tarjeta de crédito o débito). Envío gratis en Santiago.

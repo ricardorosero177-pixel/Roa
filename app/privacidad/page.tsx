@@ -32,6 +32,7 @@ export default function PrivacidadPage() {
           <h2 className="font-display text-xl text-tinta">Qué datos recopilamos</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Datos que entregas al comprar o contactarnos: nombre, correo y teléfono.</li>
+            <li>Tu correo, si te suscribes al newsletter.</li>
             <li>El detalle de tu consulta o los productos de tu carrito.</li>
             <li>Datos de navegación y cookies, solo si aceptas (analítica y publicidad).</li>
           </ul>
@@ -42,7 +43,10 @@ export default function PrivacidadPage() {
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Procesar tus compras y coordinar la entrega.</li>
             <li>Mejorar nuestra tienda y medir nuestras campañas (con tu consentimiento).</li>
-            <li>Enviarte información de productos solo si lo autorizas.</li>
+            <li>
+              Enviarte novedades y ofertas solo si te suscribes al newsletter. Puedes darte de baja
+              cuando quieras escribiéndonos.
+            </li>
           </ul>
         </section>
 

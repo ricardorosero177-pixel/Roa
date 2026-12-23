@@ -164,3 +164,21 @@ create index if not exists login_attempts_ip_time on public.login_attempts (ip_h
 
 alter table public.login_attempts enable row level security;
 revoke all on public.login_attempts from anon, authenticated;
+
+
+-- 13) Newsletter: correo + código propio del 10% (un uso, solo con ese correo).
+--     Solo el servidor (service role) lee y escribe. Se guarda una huella de la IP,
+--     no la IP, para limitar suscripciones en masa.
+create table if not exists public.subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique check (email = lower(email) and char_length(email) between 3 and 160),
+  code text not null unique,
+  ip_hash text,
+  used_at timestamptz,
+  used_payment_id text,
+  created_at timestamptz not null default now()
+);
+create index if not exists subscribers_ip_time on public.subscribers (ip_hash, created_at);
+
+alter table public.subscribers enable row level security;
+revoke all on public.subscribers from anon, authenticated;

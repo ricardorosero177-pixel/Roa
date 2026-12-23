@@ -3,6 +3,7 @@ import { Preference } from "mercadopago";
 import { mpClient } from "@/lib/mercadopago";
 import { site } from "@/lib/site";
 import { getProducts } from "@/lib/catalog";
+import { checkCode, normalizeCode } from "@/lib/subscribers";
 
 export const runtime = "nodejs";
 
@@ -63,6 +64,20 @@ export async function POST(request: Request) {
     };
     const phoneNumber = customer.whatsapp.replace(/\D/g, "").replace(/^56/, "");
 
+    // Código del newsletter: se revisa aquí (no en el navegador) y debe venir
+    // con el mismo correo de la suscripción. Se marca usado al aprobarse el pago.
+    const discountCode = normalizeCode(body.discountCode);
+    if (discountCode) {
+      const check = await checkCode(discountCode, customer.email);
+      if (!check.ok) {
+        return NextResponse.json({ ok: false, error: check.error }, { status: 400 });
+      }
+      for (const it of items) {
+        it.unit_price = Math.round((it.unit_price * (100 - check.percent)) / 100);
+        it.title = `${it.title.slice(0, 180)} (-${check.percent}%)`;
+      }
+    }
+
     // Detectar la dirección real desde la petición (funciona en Vercel sin configurar nada).
     const fwdHost = request.headers.get("x-forwarded-host") || request.headers.get("host");
     const fwdProto = request.headers.get("x-forwarded-proto") || "https";
@@ -96,6 +111,7 @@ export async function POST(request: Request) {
           whatsapp: customer.whatsapp,
           direccion: customer.direccion,
           comuna: customer.comuna,
+          codigo: discountCode || undefined,
         },
       },
     });

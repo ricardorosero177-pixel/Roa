@@ -11,6 +11,7 @@ import { categories } from "@/lib/catalog";
 import { adminHintCookie } from "@/lib/site";
 import { editablePages, isEditablePage } from "@/lib/pages";
 import { fulfillmentSteps, updateOrderFulfillment, type Fulfillment } from "@/lib/orders";
+import { deleteSubscriber } from "@/lib/subscribers";
 
 // Todas las acciones vuelven a la página con ?ok=... o ?error=... para mostrar
 // el resultado. redirect() funciona lanzando una excepción, así que nunca va
@@ -280,4 +281,15 @@ export async function deleteReview(formData: FormData) {
   if (error) back("/admin/resenas", "error", `No se pudo eliminar: ${error.message}`);
   refreshStore();
   back("/admin/resenas", "ok", "Reseña eliminada.");
+}
+
+// ---------- Newsletter ----------
+
+export async function deleteSubscriberAction(formData: FormData) {
+  await requireAdmin();
+  db("/admin/newsletter");
+  const ok = await deleteSubscriber(text(formData, "id", 60));
+  if (!ok) back("/admin/newsletter", "error", "No se pudo eliminar el correo.");
+  revalidatePath("/admin", "layout");
+  back("/admin/newsletter", "ok", "Correo eliminado del newsletter.");
 }

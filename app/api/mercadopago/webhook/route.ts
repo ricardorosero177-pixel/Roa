@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { Payment } from "mercadopago";
 import { mpClient } from "@/lib/mercadopago";
 import { saveOrder } from "@/lib/orders";
+import { markCodeUsed } from "@/lib/subscribers";
 
 export const runtime = "nodejs";
 
@@ -52,7 +53,10 @@ export async function POST(request: Request) {
     });
 
     // Un pago aprobado descuenta stock: la tienda se actualiza en la próxima visita.
-    if (payment.status === "approved") revalidatePath("/", "layout");
+    if (payment.status === "approved") {
+      if (meta.codigo) await markCodeUsed(meta.codigo, String(payment.id));
+      revalidatePath("/", "layout");
+    }
 
     return NextResponse.json({ ok: true });
   } catch (e) {
