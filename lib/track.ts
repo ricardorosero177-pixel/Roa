@@ -126,3 +126,9 @@ export function trackLead(value: number) {
   trackEvent("generate_lead", { value, currency: "CLP" });
   window.fbq?.("track", "Lead", { value, currency: "CLP" });
 }
+
+/** Clic en un botón de WhatsApp: contacto. `ubicacion` dice desde qué botón escribió. */
+export function trackContact(ubicacion: string) {
+  trackEvent("contacto_whatsapp", { ubicacion });
+  window.fbq?.("track", "Contact", { content_name: ubicacion });
+}

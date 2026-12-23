@@ -100,7 +100,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="md:text-right">
-            <a href={whatsappLink("Hola RÖA 👋 Quiero que me avisen cuando lleguen los aromas y packs.")} target="_blank" rel="noopener" className="btn-dorado">
+            <a href={whatsappLink("Hola RÖA 👋 Quiero que me avisen cuando lleguen los aromas y packs.")} target="_blank" rel="noopener" className="btn-dorado" data-wa="portada_aviso_packs">
               Quiero que me avisen
             </a>
           </div>
@@ -236,7 +236,7 @@ export default async function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/tienda" className="btn-dorado">Ver la tienda</Link>
-            <a href={whatsappLink()} target="_blank" rel="noopener" className="btn-ghost">
+            <a href={whatsappLink()} target="_blank" rel="noopener" className="btn-ghost" data-wa="portada_algo_especial">
               Escríbenos por WhatsApp
             </a>
           </div>

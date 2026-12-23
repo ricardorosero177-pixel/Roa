@@ -270,6 +270,7 @@ export function CartView() {
           href={whatsappLink()}
           target="_blank"
           rel="noopener"
+          data-wa="carrito"
           className="mt-3 block text-center text-sm text-tinta-70 underline"
         >
           ¿Tienes dudas? Escríbenos por WhatsApp

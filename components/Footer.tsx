@@ -44,7 +44,7 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <a href={whatsappLink()} className="hover:text-dorado" target="_blank" rel="noopener">
+              <a href={whatsappLink()} className="hover:text-dorado" target="_blank" rel="noopener" data-wa="pie_de_pagina">
                 WhatsApp {site.contact.phoneDisplay}
               </a>
             </li>

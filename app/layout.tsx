@@ -9,6 +9,7 @@ import { CartProvider } from "@/components/cart/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { Analytics } from "@/components/Analytics";
+import { WhatsAppTracker } from "@/components/WhatsAppTracker";
 import { CookieConsent } from "@/components/CookieConsent";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <Analytics />
+        <WhatsAppTracker />
         <CartProvider>
           <AnnouncementBar />
           <Header />
