@@ -31,6 +31,13 @@ function gaItems(lines: CartLine[]) {
   }));
 }
 
+/** Al abrir la página del carrito con productos: ver carrito (solo GA4; Meta y TikTok no tienen este evento). */
+export function trackViewCart(lines: CartLine[], value: number) {
+  trackEvent("view_cart", {
+    ecommerce: { currency: "CLP", value, items: gaItems(lines) },
+  });
+}
+
 /** Al presionar «Pagar»: inicio de pago. Guarda el carro para medir la compra al volver. */
 export function trackBeginCheckout(lines: CartLine[], value: number) {
   trackEvent("begin_checkout", {

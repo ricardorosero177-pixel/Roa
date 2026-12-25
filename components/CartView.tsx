@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "./cart/CartContext";
 import { formatCLP } from "@/lib/format";
 import { whatsappLink } from "@/lib/site";
-import { trackBeginCheckout } from "@/lib/track";
+import { trackBeginCheckout, trackViewCart } from "@/lib/track";
 
 type Form = {
   name: string;
@@ -20,6 +20,16 @@ type Errors = Partial<Record<keyof Form, string>>;
 
 export function CartView() {
   const { items, total, setQty, remove } = useCart();
+  // Ver carrito: una sola vez por visita, cuando ya cargaron los productos guardados.
+  const viewCartSent = useRef(false);
+  useEffect(() => {
+    if (viewCartSent.current || items.length === 0) return;
+    viewCartSent.current = true;
+    trackViewCart(
+      items.map((i) => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+      total,
+    );
+  }, [items, total]);
   const [paying, setPaying] = useState(false);
   const [serverError, setServerError] = useState("");
   const [form, setForm] = useState<Form>({
