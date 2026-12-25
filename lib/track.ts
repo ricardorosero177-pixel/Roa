@@ -22,6 +22,37 @@ type CartLine = { id: number; name: string; price: number; qty: number };
 
 const CHECKOUT_KEY = "roa_checkout";
 
+/** Datos mínimos para las conversiones avanzadas de Google Ads (Ley 21.719: solo correo y teléfono). */
+type BuyerContact = { email?: string; phone_number?: string };
+
+function hasMarketingConsent(): boolean {
+  try {
+    return localStorage.getItem("roa_consent") === "granted";
+  } catch {
+    return false;
+  }
+}
+
+/** Teléfono chileno en formato internacional (+569XXXXXXXX); si no calza, no se envía. */
+function normalizePhone(raw: string): string | undefined {
+  let d = raw.replace(/\D/g, "");
+  if (d.length === 9 && d.startsWith("9")) d = "56" + d;
+  if (d.length === 8) d = "569" + d;
+  return /^56\d{9}$/.test(d) ? "+" + d : undefined;
+}
+
+/**
+ * Solo si el cliente aceptó las cookies: correo y teléfono para Google Ads.
+ * Google los convierte en un código irreversible (hash) antes de enviarlos.
+ */
+function buyerContact(c?: { email?: string; whatsapp?: string }): BuyerContact | undefined {
+  if (!c || !hasMarketingConsent()) return undefined;
+  const email = c.email?.trim().toLowerCase() || undefined;
+  const phone_number = c.whatsapp ? normalizePhone(c.whatsapp) : undefined;
+  if (!email && !phone_number) return undefined;
+  return { email, phone_number };
+}
+
 /** Meta: lista de productos con cantidad y precio (para anuncios de catálogo). */
 function metaContents(lines: CartLine[]) {
   return lines.map((l) => ({ id: String(l.id), quantity: l.qty, item_price: l.price }));
@@ -44,7 +75,11 @@ export function trackViewCart(lines: CartLine[], value: number) {
 }
 
 /** Al presionar «Pagar»: inicio de pago. Guarda el carro para medir la compra al volver. */
-export function trackBeginCheckout(lines: CartLine[], value: number) {
+export function trackBeginCheckout(
+  lines: CartLine[],
+  value: number,
+  customer?: { email?: string; whatsapp?: string },
+) {
   trackEvent("begin_checkout", {
     ecommerce: { currency: "CLP", value, items: gaItems(lines) },
   });
@@ -57,7 +92,11 @@ export function trackBeginCheckout(lines: CartLine[], value: number) {
     currency: "CLP",
   });
   try {
-    sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({ lines, value }));
+    // El contacto queda solo en esta pestaña y se borra al confirmar la compra.
+    sessionStorage.setItem(
+      CHECKOUT_KEY,
+      JSON.stringify({ lines, value, contact: buyerContact(customer) }),
+    );
   } catch {}
 }
 
@@ -66,7 +105,7 @@ export function trackBeginCheckout(lines: CartLine[], value: number) {
  * y lo borra, así recargar la página no cuenta la venta dos veces.
  */
 export function trackPurchaseFromCheckout(transactionId: string): boolean {
-  let saved: { lines: CartLine[]; value: number } | null = null;
+  let saved: { lines: CartLine[]; value: number; contact?: BuyerContact } | null = null;
   try {
     const raw = sessionStorage.getItem(CHECKOUT_KEY);
     if (raw) saved = JSON.parse(raw);
@@ -81,7 +120,14 @@ export function trackPurchaseFromCheckout(transactionId: string): boolean {
       value: saved.value,
       items: gaItems(saved.lines),
     },
+    // Va aparte de «ecommerce»: solo lo lee la conversión de Google Ads, nunca Analytics.
+    // Se vuelve a revisar el consentimiento por si el cliente lo retiró antes de volver.
+    ...(saved.contact && hasMarketingConsent() ? { user_data: saved.contact } : {}),
   });
+  // Saca el contacto de la memoria de la página apenas se usó.
+  if (saved.contact) {
+    setTimeout(() => window.dataLayer?.push({ user_data: null }), 3000);
+  }
   window.fbq?.(
     "track",
     "Purchase",

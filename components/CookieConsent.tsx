@@ -39,8 +39,10 @@ export function CookieConsent() {
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-linea bg-white/95 backdrop-blur">
       <div className="container-roa flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
         <p className="text-sm text-tinta-70">
-          Usamos cookies propias y de terceros para mejorar tu experiencia y medir nuestra publicidad.
-          Puedes aceptar o rechazar. Lee más en nuestra{" "}
+          Usamos cookies propias y de terceros (Google, Meta y TikTok) para mejorar tu experiencia y
+          medir nuestra publicidad. Si aceptas y compras, también compartimos tu correo y teléfono
+          con Google en forma de código irreversible para medir nuestros anuncios. Puedes aceptar o
+          rechazar. Lee más en nuestra{" "}
           <Link href="/privacidad" className="underline">política de privacidad</Link>.
         </p>
         <div className="flex gap-2">

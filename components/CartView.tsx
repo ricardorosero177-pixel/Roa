@@ -98,6 +98,7 @@ export function CartView() {
     trackBeginCheckout(
       items.map((i) => ({ id: i.id, name: i.name, price: unitPrice(i.price), qty: i.qty })),
       finalTotal,
+      { email: form.email, whatsapp: form.whatsapp },
     );
     try {
       const res = await fetch("/api/checkout", {
@@ -276,6 +277,12 @@ export function CartView() {
           {paying ? "Redirigiendo a MercadoPago..." : "Ir a pagar"}
         </button>
         {serverError && <p className="mt-3 text-sm text-red-600">{serverError}</p>}
+        <p className="mt-3 text-xs text-tinta-70">
+          Usamos tus datos para procesar y entregar tu compra. Si aceptaste las cookies, también
+          compartimos tu correo y teléfono, convertidos en un código irreversible, con Google para
+          medir nuestros anuncios. Más información en la{" "}
+          <Link href="/privacidad#anuncios" className="underline">política de privacidad</Link>.
+        </p>
         <a
           href={whatsappLink()}
           target="_blank"
