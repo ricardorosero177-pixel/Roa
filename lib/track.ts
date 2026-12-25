@@ -22,6 +22,11 @@ type CartLine = { id: number; name: string; price: number; qty: number };
 
 const CHECKOUT_KEY = "roa_checkout";
 
+/** Meta: lista de productos con cantidad y precio (para anuncios de catálogo). */
+function metaContents(lines: CartLine[]) {
+  return lines.map((l) => ({ id: String(l.id), quantity: l.qty, item_price: l.price }));
+}
+
 function gaItems(lines: CartLine[]) {
   return lines.map((l) => ({
     item_id: String(l.id),
@@ -45,6 +50,7 @@ export function trackBeginCheckout(lines: CartLine[], value: number) {
   });
   window.fbq?.("track", "InitiateCheckout", {
     content_ids: lines.map((l) => String(l.id)),
+    contents: metaContents(lines),
     content_type: "product",
     num_items: lines.reduce((n, l) => n + l.qty, 0),
     value,
@@ -81,6 +87,7 @@ export function trackPurchaseFromCheckout(transactionId: string): boolean {
     "Purchase",
     {
       content_ids: saved.lines.map((l) => String(l.id)),
+      contents: metaContents(saved.lines),
       content_type: "product",
       num_items: saved.lines.reduce((n, l) => n + l.qty, 0),
       value: saved.value,
@@ -105,6 +112,7 @@ export function trackViewContent(product: {
   });
   window.fbq?.("track", "ViewContent", {
     content_ids: [String(product.id)],
+    contents: [{ id: String(product.id), quantity: 1, item_price: product.price }],
     content_name: product.name,
     content_type: "product",
     value: product.price,
@@ -112,18 +120,22 @@ export function trackViewContent(product: {
   });
 }
 
-export function trackAddToCart(product: { id: number; name: string; price: number }) {
+export function trackAddToCart(product: { id: number; name: string; price: number }, qty = 1) {
   trackEvent("add_to_cart", {
     ecommerce: {
       currency: "CLP",
-      value: product.price,
-      items: [{ item_id: String(product.id), item_name: product.name, price: product.price }],
+      value: product.price * qty,
+      items: [
+        { item_id: String(product.id), item_name: product.name, price: product.price, quantity: qty },
+      ],
     },
   });
   window.fbq?.("track", "AddToCart", {
     content_ids: [String(product.id)],
+    contents: [{ id: String(product.id), quantity: qty, item_price: product.price }],
     content_name: product.name,
-    value: product.price,
+    content_type: "product",
+    value: product.price * qty,
     currency: "CLP",
   });
 }

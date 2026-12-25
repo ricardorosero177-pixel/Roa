@@ -44,7 +44,7 @@ export function ProductActions({ product }: { product: Product }) {
           className="btn-dorado flex-1"
           onClick={() => {
             add(product, qty);
-            trackAddToCart(product);
+            trackAddToCart(product, qty);
             router.push("/carrito");
           }}
         >
